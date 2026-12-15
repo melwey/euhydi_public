@@ -4,3 +4,4 @@
 euhydi_public_csv/
 *.csv
 .DS_Store
+.Rproj.user

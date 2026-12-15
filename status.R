@@ -1,7 +1,7 @@
 library(tidyverse)
 
 # load EUHYDI_v1_1.Rdata
-version <- "v1.1.0"
+version <- "v1.1.1"
 p2h <- readline("Path to EUHYDI_v1_1_csv: ")
 files <- dir(p2h)
 for (f in files) {
@@ -10,7 +10,7 @@ for (f in files) {
   eval(expres)
 }
 
-# load license status EUHYDI_License/status_20210512.xlsx
+# load license status EUHYDI_License/status_2026-12-15.xlsx
 p2l <- readline("Path to EUHYDI_License status file (xlsx)")
 status <- readxl::read_xlsx(
   p2l,
