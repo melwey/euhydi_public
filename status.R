@@ -2,7 +2,7 @@ library(tidyverse)
 
 # load EUHYDI_v1_1.Rdata
 version <- "v1.1.1"
-p2h <- readline("Path to EUHYDI_v1_1_csv: ")
+p2h <- readline("Path to EUHYDI_v1_1_csv: ") # ../eu_hydi_build/output/EUHYDI_v1_1_csv
 files <- dir(p2h)
 for (f in files) {
   name <- sub(".csv", "", f) %>% tolower()
@@ -10,11 +10,11 @@ for (f in files) {
   eval(expres)
 }
 
-# load license status EUHYDI_License/status_2026-12-15.xlsx
+# load license status ../EUHYDI_License/status_2026-12-15.xlsx
 p2l <- readline("Path to EUHYDI_License status file (xlsx)")
 status <- readxl::read_xlsx(
   p2l,
-  skip = 2
+  skip = 3
   ) %>%
   # lower case, remove spaces and restrict name to 10 char 
   rename_with(~ tolower(gsub(" ", "_", .x, fixed = TRUE)) %>% substr(1,10)) 
@@ -225,7 +225,8 @@ general %>% filter(SOURCE == "Kvaerno") %>% group_by(CONTACT_A) %>% count() %>% 
 
 # table status
 tbl <- status %>%
-    select(contributi, and_hereby, license_fi, comments, source) %>%   full_join(general %>% 
+    select(contributi, and_hereby, license_fi, comments, ref, source) %>%  
+      full_join(general %>% 
                group_by(SOURCE) %>%
                # count(substr(CONTACT_A, start=1, stop=30)) %>%
                count(CONTACT_A) %>%
@@ -246,8 +247,11 @@ tbl <- status %>%
   select(- CONTACT_A) %>%
   mutate(Access = if_else(
                     and_hereby == "accept" & !grepl("waiting", tolower(comments)), 
-                    true = "public", 
-                    false = "restricted", 
+                    true = if_else(is.na(comments), 
+                                   true = "public on ESDAC",
+                                   false = paste0("public on ESDAC ", paste(comments, if_else(!is.na(ref), ref, "")))
+                                   ), 
+                    false = paste(comments, if_else(!is.na(ref), ref, "")), 
                     missing = "restricted"
                     ),
          .after = contributi) %>%
